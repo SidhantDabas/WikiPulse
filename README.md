@@ -3,4 +3,8 @@ WikiPulse ingests live Wikimedia `recentchange` stream events and hourly Wikiped
 Velocity: 
 - Measured: 26.9 events/s over 120 seconds, 1.35 KB per event, 6% survival.
 - Projected: 2.3M events/day and 3.1 GB/day. This was calculated based on 2min window. Will update with daily records.
+Steps Followed:
+- Testing the API response and getting to know what to filter and the velocity over 2 minute window for recent changes.
+- Compared the size for response on disk to estimate the size and if it would be costly. Adjusted bronze layer to accomodate the huge expected size.JSONL->Parquet Expect reduction( raw: 4,352,420 bytes | gzip: 601,065 bytes | ratio: 7.2x )
+- 
 ## 1. Project Overview & Goals
