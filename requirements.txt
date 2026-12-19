@@ -2,3 +2,4 @@ requests
 sseclient-py
 python-dotenv
 pytest
+pyarrow
