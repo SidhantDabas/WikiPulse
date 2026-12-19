@@ -1,5 +1,5 @@
 from datetime import datetime, timezone
-
+import json
 import pyarrow as pa
 
 SCHEMA = pa.schema([
@@ -23,6 +23,10 @@ SCHEMA = pa.schema([
     pa.field("rev_new", pa.int64()),
     pa.field("kafka_partition", pa.int32()),
     pa.field("kafka_offset", pa.int64()),
+    pa.field("log_id", pa.int64()),
+    pa.field("log_type", pa.string()),
+    pa.field("log_action", pa.string()),
+    pa.field("log_params", pa.string()),   # JSON text, only on log events
 ])
 
 
@@ -34,7 +38,14 @@ def to_bronze_row(e, ingest_time):
     meta = e["meta"]
     length = e.get("length") or {}
     rev = e.get("revision") or {}
+    log_params = e.get("log_params")
+
     return {
+        "rc_id": e.get("id"),
+        "log_id": e.get("log_id"),
+        "log_type": e.get("log_type"),
+        "log_action": e.get("log_action"),
+        "log_params": json.dumps(log_params, ensure_ascii=False) if log_params is not None else None,
         "event_id": meta["id"],
         "rc_id": e["id"],
         "event_time": datetime.fromtimestamp(e["timestamp"], tz=timezone.utc),
