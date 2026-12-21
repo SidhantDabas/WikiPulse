@@ -1,3 +1,4 @@
 .venv/
 .env
 tests/fixtures
+scripts/__pycache__/
