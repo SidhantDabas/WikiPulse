@@ -2,3 +2,5 @@
 .env
 tests/fixtures
 scripts/__pycache__/
+data/landing
+data/state
