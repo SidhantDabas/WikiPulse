@@ -1,16 +1,32 @@
 import json
 import os
 from datetime import datetime, timezone
+import sys
 
 import pyarrow as pa
 import pyarrow.parquet as pq
 
 from bronze import SCHEMA, to_bronze_row
 
-SRC = "data/raw_stream_sample.jsonl"
+SRC = sys.argv[1]
 DST = "data/bronze.parquet"
 
 ingest_time = datetime.now(timezone.utc)
+rows, canaries, quarantined = [], 0, 0
+with open(SRC, encoding="utf-8") as f, open("data/quarantine.jsonl", "w", encoding="utf-8") as q:
+    for lineno, line in enumerate(f, start=1):
+        try:
+            e = json.loads(line)
+            if e["meta"].get("domain") == "canary":
+                canaries += 1          # known heartbeat, not data
+                continue
+            rows.append(to_bronze_row(e, ingest_time))
+        except (KeyError, TypeError, ValueError) as err:
+            q.write(json.dumps({"line": lineno, "error": repr(err), "raw": line.rstrip("\n")}) + "\n")
+            quarantined += 1
+
+assert len(rows) + canaries + quarantined == lineno, "rows were lost"
+print(f"rows: {len(rows)} | canaries: {canaries} | quarantined: {quarantined} | total lines: {lineno}")
 rows, rejected = [], 0
 
 with open(SRC, encoding="utf-8") as f:

@@ -4,7 +4,7 @@ import pyarrow as pa
 
 SCHEMA = pa.schema([
     pa.field("event_id", pa.string(), nullable=False),
-    pa.field("rc_id", pa.int64(), nullable=False),
+    pa.field("rc_id", pa.int64(), nullable=True),
     pa.field("event_time", pa.timestamp("s", tz="UTC"), nullable=False),
     pa.field("published_time", pa.timestamp("ms", tz="UTC"), nullable=False),
     pa.field("ingest_time", pa.timestamp("us", tz="UTC"), nullable=False),
@@ -22,6 +22,7 @@ SCHEMA = pa.schema([
     pa.field("rev_old", pa.int64()),
     pa.field("rev_new", pa.int64()),
     pa.field("kafka_partition", pa.int32()),
+    pa.field("kafka_topic", pa.string()),
     pa.field("kafka_offset", pa.int64()),
     pa.field("log_id", pa.int64()),
     pa.field("log_type", pa.string()),
@@ -47,7 +48,6 @@ def to_bronze_row(e, ingest_time):
         "log_action": e.get("log_action"),
         "log_params": json.dumps(log_params, ensure_ascii=False) if log_params is not None else None,
         "event_id": meta["id"],
-        "rc_id": e["id"],
         "event_time": datetime.fromtimestamp(e["timestamp"], tz=timezone.utc),
         "published_time": parse_iso(meta["dt"]),
         "ingest_time": ingest_time,
@@ -65,5 +65,6 @@ def to_bronze_row(e, ingest_time):
         "rev_old": rev.get("old"),
         "rev_new": rev.get("new"),
         "kafka_partition": meta.get("partition"),
+        "kafka_topic": meta.get("topic"),
         "kafka_offset": meta.get("offset"),
     }
