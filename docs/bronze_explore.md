@@ -1,6 +1,6 @@
 # WikiPulse: Exploration Log and Bronze Design Notes
 
-Status as of 2026-12-19. This covers the live edit stream only. The hourly pageviews source has not been tested yet.
+Status as of 2026-12-24. This log covers the live edit stream and the first hourly Pageviews profile.
 
 Labels used in this document:
 

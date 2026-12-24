@@ -4,9 +4,28 @@
 
 A checklist for examining any new data source, in order from outside in. Tick a box only when you have **measured** the thing, not guessed it. Each step feeds the next, so don't design storage until the earlier sections are done.
 
-Status below is for the WikiPulse **edit stream** (Wikimedia `recentchange`). The **pageviews** source has not been started, so copy this list for it and start with all boxes empty.
+The checklist below records measured work for the WikiPulse **edit stream** (Wikimedia `recentchange`) and the first Pageviews hourly dump.
 
-Last updated: 2026-12-19
+Last updated: 2026-12-24
+
+## Pageviews first inspection
+
+Capture one completed UTC hour (set `WIKIPULSE_CONTACT` to a contact address or URL first):
+
+```powershell
+python capture.py pageviews --hour-end 2026-12-22T10:00:00Z
+python scripts/build_bronze.py profile-pageviews data\landing\pageviews\date=2026-12-22\hour=10\pageviews-20261222-100000.gz
+```
+
+For the inspected hour, the gzip file was 41,768,440 bytes with 4,731,361 lines: 4,731,361 valid, zero malformed, and zero duplicate `(domain_code, page_title)` keys. A blank leading domain code appeared on 2,633 rows; preserve these with a null `domain_code`, not as malformed records. There were 1,811 non-null domain codes; `en` had 908,872 rows and `en.m` 821,728. Keep those codes separate. View-count frequencies were 3,264,055 rows at 1 view, 1,343,758 at 2-9, 119,685 at 10-99, 3,684 at 100-999, 167 at 1,000-9,999, and 12 at 10,000-99,999. `response_bytes` was zero on every measured row; retain it unchanged pending broader evidence. Exact duplicate checks use a temporary SQLite index. The full profile JSON is saved beside the dump; the command prints a compact summary.
+
+Build the first Pageviews Bronze partition:
+
+```powershell
+python scripts/build_bronze.py pageviews data\landing\pageviews\date=2026-12-22\hour=10\pageviews-20261222-100000.gz
+```
+
+Bronze retains source grain and titles unchanged, adds the filename-derived UTC `hour_end` and ingestion lineage, and writes rejected lines to a separate quarantine partition. Missing page rows cannot be counted as zero-view pages from this source alone.
 
 ---
 
