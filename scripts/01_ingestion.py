@@ -125,11 +125,4 @@ scored = (spark.table("workspace.wikipulse.gold_page_hour")
 
 display(scored.orderBy(F.desc("spike")).limit(20))
 
-# Run this:
-New-Item -ItemType Directory -Force baseline | Out-Null
->> 16..22 | ForEach-Object {
->>     $file = "pageviews-202612$($_)-060000.gz"
->>     curl.exe -f -A "WikiPulse/0.1 (email)" `
->>       -o "baseline\$file" `
->>       "https://dumps.wikimedia.org/other/pageviews/2026/2026-12/$file"
->> }
+
