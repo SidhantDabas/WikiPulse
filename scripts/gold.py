@@ -23,7 +23,7 @@ def gold_page_hour():
         .agg(F.count("*").alias("edits"),
              F.countDistinct(F.when(~F.col("bot"), F.col("user"))).alias("human_editors")))
 
-    return edits.join(hourly_views(), ["hour_end", "page_title"], "left")
+    return (edits.filter("human_editors > 0").join(hourly_views(), ["hour_end", "page_title"], "left"))
 
 @dp.materialized_view
 def gold_trending():
