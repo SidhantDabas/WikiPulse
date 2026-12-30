@@ -3,17 +3,29 @@ on:
   workflow_dispatch:
 
 jobs:
-  pageviews:
+  ingest:
     runs-on: ubuntu-latest
+    timeout-minutes: 45
     env:
       DATABRICKS_HOST: ${{ secrets.DATABRICKS_HOST }}
       DATABRICKS_TOKEN: ${{ secrets.DATABRICKS_TOKEN }}
+      WIKIPULSE_CONTACT: https://github.com/SidhantDabas/WikiPulse
     steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+      - run: pip install requests sseclient-py python-dotenv
       - uses: databricks/setup-cli@main
-      - name: Download and upload one hour
+      - name: Pick the hour
+        run: echo "STAMP=$(date -u -d '5 hours ago' +%Y%m%d-%H)" >> "$GITHUB_ENV"
+      - name: Pageviews
         run: |
-          stamp=$(date -u -d '5 hours ago' +%Y%m%d-%H)
-          file="pageviews-${stamp}0000.gz"
-          url="https://dumps.wikimedia.org/other/pageviews/${stamp:0:4}/${stamp:0:4}-${stamp:4:2}/$file"
-          curl -f --retry 3 -A "WikiPulse/0.1 (https://github.com/SidhantDabas/WikiPulse)" -o "$file" "$url"
+          file="pageviews-${STAMP}0000.gz"
+          url="https://dumps.wikimedia.org/other/pageviews/${STAMP:0:4}/${STAMP:0:4}-${STAMP:4:2}/$file"
+          curl -f --retry 3 -A "WikiPulse/0.1 ($WIKIPULSE_CONTACT)" -o "$file" "$url"
           databricks fs cp "$file" "dbfs:/Volumes/workspace/wikipulse/landing/pageviews/$file"
+      - name: Edits
+        run: |
+          python replay.py "$STAMP"
+          databricks fs cp -r data/landing/recentchange dbfs:/Volumes/workspace/wikipulse/landing/recentchange
