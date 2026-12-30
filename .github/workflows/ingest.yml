@@ -11,8 +11,8 @@ jobs:
       DATABRICKS_TOKEN: ${{ secrets.DATABRICKS_TOKEN }}
       WIKIPULSE_CONTACT: https://github.com/SidhantDabas/WikiPulse
     steps:
-      - uses: actions/checkout@v4
-      - uses: actions/setup-python@v5
+      - uses: actions/checkout@v5
+      - uses: actions/setup-python@v6
         with:
           python-version: "3.12"
       - run: pip install requests sseclient-py python-dotenv
@@ -29,10 +29,9 @@ jobs:
             databricks fs cp "$file" "dbfs:/Volumes/workspace/wikipulse/landing/pageviews/$file"
             rm "$file"
           done
-      - name: Run pipeline
-        run: databricks pipelines start-update "${{ secrets.PIPELINE_ID }}"
-          done
       - name: Edits
         run: |
           python replay.py "$STAMP"
           databricks fs cp -r data/landing/recentchange dbfs:/Volumes/workspace/wikipulse/landing/recentchange
+      - name: Run pipeline
+        run: databricks pipelines start-update "${{ secrets.PIPELINE_ID }}"
