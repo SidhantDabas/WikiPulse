@@ -13,4 +13,8 @@ The gold pipeline filters all the pages where there are no human editors which c
 |---|---|---|---|
 |268068|268068|2026-12-23T04:26:15.035+00:00|2026-12-30T12:59:59.809+00:00|
 
+|total_rows|unique_page_hour_keys|total_views|earliest_hour|latest_hour|
+|---|---|---|---|---|
+|46291988|46291988|170419280|2026-12-16T06:00:00.000+00:00|2026-12-30T13:00:00.000+00:00|
+
 ## 1. Project Overview & Goals
