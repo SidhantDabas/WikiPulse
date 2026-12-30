@@ -21,10 +21,14 @@ jobs:
         run: echo "STAMP=$(date -u -d '5 hours ago' +%Y%m%d-%H)" >> "$GITHUB_ENV"
       - name: Pageviews
         run: |
-          file="pageviews-${STAMP}0000.gz"
-          url="https://dumps.wikimedia.org/other/pageviews/${STAMP:0:4}/${STAMP:0:4}-${STAMP:4:2}/$file"
-          curl -f --retry 3 -A "WikiPulse/0.1 ($WIKIPULSE_CONTACT)" -o "$file" "$url"
-          databricks fs cp "$file" "dbfs:/Volumes/workspace/wikipulse/landing/pageviews/$file"
+          for d in 0 1 2 3 4 5 6 7; do
+            s=$(date -u -d "${STAMP:0:8} ${STAMP:9:2}:00 UTC $d days ago" +%Y%m%d-%H)
+            file="pageviews-${s}0000.gz"
+            url="https://dumps.wikimedia.org/other/pageviews/${s:0:4}/${s:0:4}-${s:4:2}/$file"
+            curl -f --retry 3 -A "WikiPulse/0.1 ($WIKIPULSE_CONTACT)" -o "$file" "$url"
+            databricks fs cp "$file" "dbfs:/Volumes/workspace/wikipulse/landing/pageviews/$file"
+            rm "$file"
+          done
       - name: Edits
         run: |
           python replay.py "$STAMP"
