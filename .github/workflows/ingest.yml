@@ -28,6 +28,8 @@ jobs:
             curl -f --retry 3 -A "WikiPulse/0.1 ($WIKIPULSE_CONTACT)" -o "$file" "$url"
             databricks fs cp "$file" "dbfs:/Volumes/workspace/wikipulse/landing/pageviews/$file"
             rm "$file"
+      - name: Run pipeline
+        run: databricks pipelines start-update "${{ secrets.PIPELINE_ID }}"
           done
       - name: Edits
         run: |
