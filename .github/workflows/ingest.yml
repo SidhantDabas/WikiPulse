@@ -1,37 +1,34 @@
 name: ingest
 on:
   workflow_dispatch:
+    inputs:
+      hour:
+        description: "Optional: reprocess one hour (end time, UTC, YYYYMMDD-HH)"
+        required: false
+  schedule:
+    - cron: "17 */6 * * *"
+
+concurrency:
+  group: ingest
+  cancel-in-progress: false
+
+permissions:
+  contents: read
 
 jobs:
   ingest:
     runs-on: ubuntu-latest
-    timeout-minutes: 45
+    timeout-minutes: 90
     env:
       DATABRICKS_HOST: ${{ secrets.DATABRICKS_HOST }}
       DATABRICKS_TOKEN: ${{ secrets.DATABRICKS_TOKEN }}
+      PIPELINE_ID: ${{ secrets.PIPELINE_ID }}
       WIKIPULSE_CONTACT: https://github.com/SidhantDabas/WikiPulse
+      HOUR: ${{ inputs.hour }}
     steps:
       - uses: actions/checkout@v5
       - uses: actions/setup-python@v6
         with:
           python-version: "3.12"
-      - run: pip install requests sseclient-py python-dotenv
-      - uses: databricks/setup-cli@main
-      - name: Pick the hour
-        run: echo "STAMP=$(date -u -d '5 hours ago' +%Y%m%d-%H)" >> "$GITHUB_ENV"
-      - name: Pageviews
-        run: |
-          for d in 0 1 2 3 4 5 6 7; do
-            s=$(date -u -d "${STAMP:0:8} ${STAMP:9:2}:00 UTC $d days ago" +%Y%m%d-%H)
-            file="pageviews-${s}0000.gz"
-            url="https://dumps.wikimedia.org/other/pageviews/${s:0:4}/${s:0:4}-${s:4:2}/$file"
-            curl -f --retry 3 -A "WikiPulse/0.1 ($WIKIPULSE_CONTACT)" -o "$file" "$url"
-            databricks fs cp "$file" "dbfs:/Volumes/workspace/wikipulse/landing/pageviews/$file"
-            rm "$file"
-          done
-      - name: Edits
-        run: |
-          python replay.py "$STAMP"
-          databricks fs cp -r data/landing/recentchange dbfs:/Volumes/workspace/wikipulse/landing/recentchange
-      - name: Run pipeline
-        run: databricks pipelines start-update "${{ secrets.PIPELINE_ID }}"
+      - run: pip install requests==2.32.3 sseclient-py==1.8.0 python-dotenv==1.0.1
+      - run: python job.py "$HOUR"

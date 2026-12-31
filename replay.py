@@ -35,11 +35,11 @@ def events(since):
     raise RuntimeError("stream kept failing")
 
 
-def replay(end):
+def replay(end, tag=""):
     start = end - timedelta(hours=1)
     folder = os.path.join(LANDING_DIR, f"date={start:%Y-%m-%d}", f"hour={start:%H}")
     os.makedirs(folder, exist_ok=True)
-    final = os.path.join(folder, f"replay_{start:%Y%m%dT%H}.jsonl.gz")
+    final = os.path.join(folder, f"replay_{start:%Y%m%dT%H}{tag}.jsonl.gz")
     kept, past_end, minutes = 0, 0, set()
 
     with gzip.open(final + ".tmp", "wt", encoding="utf-8") as out:
@@ -65,6 +65,7 @@ def replay(end):
         raise SystemExit(f"incomplete hour: {len(minutes)} of 60 minutes, nothing saved")
     os.replace(final + ".tmp", final)
     print(f"saved {kept} events to {final}")
+    return final
 
 
 if __name__ == "__main__":
